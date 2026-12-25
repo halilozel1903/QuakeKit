@@ -13,9 +13,13 @@ concurrency:
 jobs:
   swift:
     name: Swift tests (macOS)
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
       - name: Toolchain
         run: |
           swift --version
@@ -27,19 +31,27 @@ jobs:
 
   test:
     name: Tests (iPadOS)
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
       - name: Build & test on an iPad simulator
         run: bash scripts/test.sh iOS
 
   example:
     name: Example apps
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: which xcodegen || brew install xcodegen
       - name: Generate project
         working-directory: Example
         run: xcodegen generate
@@ -58,17 +70,29 @@ jobs:
             -destination 'platform=macOS' \
             CODE_SIGNING_ALLOWED=NO
 
+  xcode-26:
+    name: Builds with Xcode 26
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: swift build
+
   screenshots:
     name: README screenshots
     if: github.event_name != 'pull_request'
     needs: [swift, test, example]
-    runs-on: macos-26
+    runs-on: xcode-27
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - name: Select the newest stable Xcode 27
+        run: |
+          xcode=$(for app in /Applications/Xcode_27*.app; do realpath "$app"; done | grep -viE 'beta|candidate' | sort -uV | tail -n 1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: which xcodegen || brew install xcodegen
       - name: Generate project
         working-directory: Example
         run: xcodegen generate
