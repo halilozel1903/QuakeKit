@@ -25,7 +25,7 @@ public struct QuakeConfiguration: Sendable {
         feedBaseURL: URL = QuakeConfiguration.defaultFeedBaseURL,
         eventServiceURL: URL = QuakeConfiguration.defaultEventServiceURL,
         session: URLSession = .shared,
-        userAgent: String = "QuakeKit/1.0 (+https://github.com/halilozel1903/QuakeKit)",
+        userAgent: String = "QuakeKit/1.1 (+https://github.com/halilozel1903/QuakeKit)",
         maxRetries: Int = 2,
         timeout: TimeInterval = 30
     ) {

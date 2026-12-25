@@ -38,7 +38,7 @@ final class QuakeStore {
     /// few times, since a capture must not show an error.
     static func make(for scene: ScreenshotScene?) -> QuakeStore {
         let store = QuakeStore(
-            client: QuakeClient(configuration: QuakeConfiguration(userAgent: "QuakeWatch/1.0 (+https://github.com/halilozel1903/QuakeKit) QuakeKit/1.0")),
+            client: QuakeClient(configuration: QuakeConfiguration(userAgent: "QuakeWatch/1.0 (+https://github.com/halilozel1903/QuakeKit) QuakeKit/1.1")),
             attempts: scene == nil ? 1 : 4
         )
         switch scene {
