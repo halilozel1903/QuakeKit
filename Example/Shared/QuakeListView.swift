@@ -127,15 +127,15 @@ struct QuakeRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 if quake.alertLevel != nil || quake.hasTsunamiFlag || (quake.feltReports ?? 0) > 0 {
-                    HStack(spacing: 6) {
-                        if let alert = quake.alertLevel {
-                            InfoChip(text: alert.name, systemImage: "exclamationmark.triangle.fill", tint: alert.color.color)
+                    // A narrow column has no room for three chips in one row.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            warningChips
+                            feltChip
                         }
-                        if quake.hasTsunamiFlag {
-                            InfoChip(text: "Tsunami", systemImage: "water.waves", tint: .cyan)
-                        }
-                        if let felt = quake.feltReports, felt > 0 {
-                            InfoChip(text: felt.formatted(), systemImage: "person.2.fill", tint: .secondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 6) { warningChips }
+                            feltChip
                         }
                     }
                 }
@@ -144,5 +144,20 @@ struct QuakeRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var warningChips: some View {
+        if let alert = quake.alertLevel {
+            InfoChip(text: alert.name, systemImage: "exclamationmark.triangle.fill", tint: alert.color.color)
+        }
+        if quake.hasTsunamiFlag {
+            InfoChip(text: "Tsunami", systemImage: "water.waves", tint: .cyan)
+        }
+    }
+
+    @ViewBuilder private var feltChip: some View {
+        if let felt = quake.feltReports, felt > 0 {
+            InfoChip(text: felt.formatted(), systemImage: "person.2.fill", tint: .secondary)
+        }
     }
 }
